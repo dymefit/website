@@ -235,6 +235,9 @@
     }
     .swap-fix { color: #5FD2A0; font-weight: 700; }
 
+    .meal.on-target { border-color: rgba(212, 175, 55, 0.6); box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25), var(--shadow); }
+    .status.target { background: var(--soft-green); color: var(--amber); border: 1px solid rgba(212, 175, 55, 0.45); }
+
     .macros {
       display: block; margin-top: 4px;
       color: var(--muted); font-size: .84rem; font-weight: 800;
@@ -501,6 +504,7 @@
       <div class="panel">
         <h2>Meals & Allergy-Aware Substitutes</h2>
         <p class="hint">Check your allergies on the Client Intake tab: affected recipes get a red "swap needed" badge with safe substitutes highlighted at the top — or hide them entirely with the intake switch. Cards also hide when they conflict with the selected diet style. Each card shows estimated macros computed from its listed ingredients.</p>
+        <p class="hint" id="targetNote"></p>
       </div>
       <div class="grid" id="mealGrid"></div>
     </section>
@@ -1016,17 +1020,24 @@
       grid.innerHTML = "";
       const hideConflicts = document.getElementById("hideAllergens").checked;
       const anyAllergy = selectedAllergies().length > 0;
+      const target = portionModel().mealCal || 0;
+      const note = document.getElementById("targetNote");
+      note.textContent = target
+        ? `🎯 marks meals within 20% of your current per-meal target of ≈${target} kcal (from your intake + the Portions tab).`
+        : "Add weight, height, and age on the Client Intake tab to see 🎯 markers on meals that fit your per-meal calorie target.";
       meals.forEach(meal => {
         const dietOk = diet === "balanced" || meal.diet.includes(diet) || meal.swaps.join(" ").toLowerCase().includes(diet);
         const matched = matchedAllergens(meal);
         const conflict = matched.length > 0;
         const goalOk = meal.tags.includes(goal);
         const show = dietOk && goalOk && !(hideConflicts && conflict);
+        const onTarget = !!(target && meal.m && Math.abs(meal.m.kcal - target) / target <= 0.2);
         const card = document.createElement("article");
-        card.className = `meal span-6${show ? "" : " hidden"}`;
-        const status = conflict
+        card.className = `meal span-6${show ? "" : " hidden"}${onTarget ? " on-target" : ""}`;
+        const status = (conflict
           ? `<span class="status conflict">⚠️ Contains ${matched.join(", ")} — swap needed</span>`
-          : (anyAllergy ? '<span class="status safe">✓ Safe for your allergy list</span>' : "");
+          : (anyAllergy ? '<span class="status safe">✓ Safe for your allergy list</span>' : ""))
+          + (onTarget ? ' <span class="status target">🎯 On target</span>' : "");
         card.innerHTML = `
           <details>
             <summary>
