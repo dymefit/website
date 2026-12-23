@@ -201,6 +201,39 @@
       background: var(--soft-amber);
       color: var(--amber);
     }
+    .status.conflict {
+      background: rgba(224, 91, 91, 0.16);
+      color: #FF9B9B;
+      border: 1px solid rgba(224, 91, 91, 0.5);
+    }
+    .status.safe {
+      background: rgba(23, 132, 90, 0.18);
+      color: #5FD2A0;
+      border: 1px solid rgba(23, 132, 90, 0.4);
+    }
+
+    .allergy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    @media (max-width: 720px) { .allergy-grid { grid-template-columns: repeat(2, 1fr); } }
+    .allergy-box {
+      display: flex; align-items: center; gap: 9px;
+      border: 1px solid var(--line); background: var(--panel);
+      border-radius: 8px; padding: 10px 11px; margin-bottom: 0;
+      font-weight: 700; cursor: pointer; min-height: 44px; user-select: none;
+    }
+    .allergy-box input { width: 19px; height: 19px; accent-color: var(--red); cursor: pointer; flex-shrink: 0; margin: 0; }
+    .allergy-box:has(input:checked) { border-color: var(--red); background: rgba(224, 91, 91, 0.12); color: #FFB3B3; }
+    .allergy-box:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .allergy-hide { margin-top: 10px; display: inline-flex; }
+    .allergy-hide input { accent-color: var(--green); }
+    .allergy-hide:has(input:checked) { border-color: var(--green); background: var(--soft-green); color: var(--amber); }
+
+    .swap-alert {
+      border-left: 4px solid var(--red);
+      background: rgba(224, 91, 91, 0.10);
+      padding: 10px 12px; border-radius: 6px;
+      margin: 0 0 10px; font-weight: 600;
+    }
+    .swap-fix { color: #5FD2A0; font-weight: 700; }
 
     .print {
       float: right;
@@ -334,9 +367,20 @@
               <input id="training" type="number" min="0" max="14" value="4">
             </div>
             <div class="field span-12">
-              <label for="allergies">Allergies / avoid list</label>
-              <textarea id="allergies" placeholder="Example: milk, eggs, peanuts, tree nuts, wheat, soy, fish, shellfish, sesame"></textarea>
-              <div class="hint">Major U.S. allergens: milk, eggs, fish, crustacean shellfish, tree nuts, peanuts, wheat, soybeans, sesame.</div>
+              <label>Allergies — check all that apply</label>
+              <div class="allergy-grid" role="group" aria-label="Allergies" id="allergyBoxes">
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="milk"> Milk / dairy</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="eggs"> Eggs</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="fish"> Fish</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="shellfish"> Shellfish</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="tree nuts"> Tree nuts</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="peanuts"> Peanuts</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="wheat"> Wheat</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="soy"> Soy</label>
+                <label class="allergy-box"><input type="checkbox" class="allergy-cb" value="sesame"> Sesame</label>
+              </div>
+              <label class="allergy-box allergy-hide"><input type="checkbox" id="hideAllergens"> Hide recipes that contain my allergens</label>
+              <div class="hint">The nine major U.S. allergens (coconut counts as a tree nut). Checked allergens mark every affected recipe with a red "swap needed" badge and move its safe substitutes to the top — or flip the switch above to hide those recipes entirely.</div>
             </div>
             <div class="field span-12">
               <label for="notes">Coach notes</label>
@@ -441,7 +485,7 @@
     <section id="meals" role="tabpanel">
       <div class="panel">
         <h2>Meals & Allergy-Aware Substitutes</h2>
-        <p class="hint">Meal cards hide when they conflict with the selected diet style or allergy list. Substitutions are shown for common restrictions.</p>
+        <p class="hint">Check your allergies on the Client Intake tab: affected recipes get a red "swap needed" badge with safe substitutes highlighted at the top — or hide them entirely with the intake switch. Cards also hide when they conflict with the selected diet style.</p>
       </div>
       <div class="grid" id="mealGrid"></div>
     </section>
@@ -449,7 +493,7 @@
     <section id="desserts" role="tabpanel">
       <div class="panel">
         <h2>Healthy Desserts & Allergy-Aware Substitutes</h2>
-        <p class="hint">Protein- and fruit-forward desserts with controlled added sugar. Cards hide when they conflict with the selected diet style, and every recipe carries allergy swaps.</p>
+        <p class="hint">Protein- and fruit-forward desserts with controlled added sugar. Recipes containing your checked allergens get a red "swap needed" badge with safe substitutes highlighted — or hide them with the intake switch. Cards also hide when they conflict with the selected diet style.</p>
       </div>
       <div class="grid" id="dessertGrid"></div>
     </section>
@@ -588,7 +632,7 @@
       {"title": "Turkey Avocado Lettuce Wraps", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/turkey-avocado-lettuce-wraps.jpg", "diet": ["balanced", "keto", "gluten-free", "dairy-free"], "allergens": [], "tags": ["loss", "strength", "maintenance"], "base": "Turkey, avocado, lettuce cups, cucumber, tomato, mustard.", "swaps": ["Vegetarian: egg salad if eggs tolerated or chickpea salad.", "Vegan: hummus-free bean spread if sesame allergy; tofu strips if soy tolerated.", "Endurance: add fruit, rice, or potatoes around training."], "ingredients": ["5 oz sliced roasted turkey breast", "1/2 avocado, sliced", "4 large butter or romaine lettuce cups, washed and dried", "1/3 cucumber, cut into thin spears", "1 small tomato, sliced", "2 tsp yellow or Dijon mustard", "Salt and cracked black pepper", "Squeeze of lemon"], "steps": ["Lay the lettuce cups on a plate and spread a thin stripe of mustard down the center of each.", "Layer in the turkey, then the avocado, cucumber, and tomato.", "Season with salt, cracked pepper, and a squeeze of lemon over the avocado so it stays bright.", "Roll or fold and eat immediately so the lettuce stays crisp."], "icon": "🍗"},
       {"title": "Tofu Noodle Stir Fry", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/tofu-noodle-stir-fry.jpg", "diet": ["balanced", "vegan", "vegetarian", "dairy-free"], "allergens": ["soy", "wheat", "sesame"], "tags": ["hypertrophy", "endurance", "maintenance"], "base": "Tofu, noodles, vegetables, sesame-ginger sauce.", "swaps": ["Soy allergy: chicken, shrimp if shellfish tolerated, or pea-protein crumbles.", "Wheat allergy/gluten-free: rice noodles or rice.", "Sesame allergy: olive oil, garlic, ginger, coconut aminos."], "ingredients": ["6 oz extra-firm tofu, pressed and cubed", "3 oz dried lo mein or ramen noodles", "1 1/2 cups stir-fry vegetables (broccoli, carrot, snap peas)", "1 1/2 tbsp soy sauce", "1 tsp toasted sesame oil", "1 tsp grated fresh ginger", "1 clove garlic, minced", "1 tsp maple syrup or sugar", "1 tbsp neutral oil", "1 scallion, sliced"], "steps": ["Cook the noodles per package directions, drain, and rinse briefly; set aside.", "Whisk the soy sauce, sesame oil, ginger, garlic, maple syrup, and 2 tbsp water into a sauce.", "Heat the neutral oil in a wok or skillet over medium-high; fry the tofu 6-8 min, turning, until golden and crisp on most sides, then remove.", "Stir-fry the vegetables 3-4 min until crisp-tender, then return the tofu, add the noodles and sauce, and toss 1-2 min until everything is glossy and coated.", "Finish with the sliced scallion."], "icon": "🍝"},
       {"title": "Egg & Sweet Potato Hash", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/egg-and-sweet-potato-hash.jpg", "diet": ["balanced", "vegetarian", "gluten-free", "dairy-free"], "allergens": ["eggs"], "tags": ["loss", "strength", "maintenance"], "base": "Eggs, sweet potato, peppers, onions, spinach.", "swaps": ["Egg allergy: turkey, tofu if soy tolerated, or lentil scramble.", "Keto: swap sweet potato for zucchini and mushrooms.", "Vegan: tofu scramble or chickpea flour scramble."], "ingredients": ["3 large eggs", "1 small sweet potato (about 6 oz), diced 1/2-inch", "1/2 bell pepper, diced", "1/4 onion, diced", "1 cup baby spinach", "2 tsp olive oil", "1/2 tsp smoked paprika", "Salt and black pepper"], "steps": ["Heat the olive oil in a nonstick skillet over medium; add the sweet potato with a pinch of salt, cover, and cook 8-10 min, stirring occasionally, until nearly tender.", "Add the pepper, onion, and paprika; cook uncovered 4-5 min until the potatoes are browned and the onion is soft.", "Stir in the spinach until wilted, then make three wells in the hash and crack an egg into each.", "Cover and cook 3-4 min over medium-low until the whites are set and the yolks are still soft. Season with salt and pepper and serve from the pan."], "icon": "🍳"},
-      {"title": "Smoothie Recovery Shake", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/smoothie-recovery-shake.jpg", "diet": ["balanced", "vegetarian", "vegan", "gluten-free", "dairy-free"], "allergens": ["milk", "soy", "peanuts", "tree nuts"], "tags": ["endurance", "hypertrophy", "strength"], "base": "Protein powder, banana, berries, spinach, milk or fortified alternative.", "swaps": ["Milk allergy: pea protein with oat, rice, or coconut beverage.", "Nut allergy: skip nut butter; use seeds only if tolerated.", "Keto: low-carb protein, unsweetened liquid, spinach, chia, small berries."], "ingredients": ["1 scoop (about 30 g) vanilla plant-based protein powder", "1 medium ripe banana", "3/4 cup frozen mixed berries", "1 large handful baby spinach", "1 cup fortified unsweetened soy milk", "3-4 ice cubes", "Tiny pinch of salt"], "steps": ["Add the soy milk and spinach to the blender first and blitz 15 seconds until completely smooth and green.", "Add the banana, frozen berries, protein powder, salt, and ice.", "Blend on high 45-60 seconds until thick and creamy with no visible flecks; add a splash more soy milk if it's too thick to pour.", "Drink within 30-60 min post-session for best recovery."], "icon": "🥤"},
+      {"title": "Smoothie Recovery Shake", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/smoothie-recovery-shake.jpg", "diet": ["balanced", "vegetarian", "vegan", "gluten-free", "dairy-free"], "allergens": ["milk", "soy", "peanuts", "tree nuts"], "tags": ["endurance", "hypertrophy", "strength"], "base": "Protein powder, banana, berries, spinach, milk or fortified alternative.", "swaps": ["Milk allergy: pea protein with oat, rice, or coconut beverage.", "Soy allergy: swap soy milk for oat, rice, or lactose-free dairy milk.", "Peanut or tree-nut allergy: skip nut butter; use sunflower or pumpkin seeds if tolerated.", "Keto: low-carb protein, unsweetened liquid, spinach, chia, small berries."], "ingredients": ["1 scoop (about 30 g) vanilla plant-based protein powder", "1 medium ripe banana", "3/4 cup frozen mixed berries", "1 large handful baby spinach", "1 cup fortified unsweetened soy milk", "3-4 ice cubes", "Tiny pinch of salt"], "steps": ["Add the soy milk and spinach to the blender first and blitz 15 seconds until completely smooth and green.", "Add the banana, frozen berries, protein powder, salt, and ice.", "Blend on high 45-60 seconds until thick and creamy with no visible flecks; add a splash more soy milk if it's too thick to pour.", "Drink within 30-60 min post-session for best recovery."], "icon": "🥤"},
       {"title": "Overnight Protein Oats", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/overnight-protein-oats.jpg", "diet": ["balanced", "vegetarian"], "allergens": ["milk"], "tags": ["strength", "hypertrophy", "endurance", "maintenance"], "base": "Oats soaked in milk with whey or Greek yogurt, chia, banana, cinnamon.", "swaps": ["Dairy-free/vegan: soy milk + pea protein.", "Gluten-free: certified GF oats.", "Weight loss: halve the oats, double the berries."], "ingredients": ["1/2 cup rolled oats", "2/3 cup milk", "1/2 scoop vanilla whey protein or 1/3 cup plain Greek yogurt", "1 tbsp chia seeds", "1/2 banana, sliced", "1/2 tsp ground cinnamon", "1 tsp honey (optional)", "Pinch of salt"], "steps": ["In a jar, whisk the milk with the whey (or stir in the Greek yogurt) until smooth so there are no clumps.", "Stir in the oats, chia, cinnamon, and salt; press everything below the liquid line.", "Seal and refrigerate at least 4 hours or overnight.", "In the morning, loosen with a splash of milk if needed, top with the sliced banana, and drizzle with honey."], "icon": "🥣"},
       {"title": "Veggie Egg Scramble Plate", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/veggie-egg-scramble-plate.jpg", "diet": ["balanced", "vegetarian", "gluten-free", "keto"], "allergens": ["eggs"], "tags": ["loss", "maintenance", "strength"], "base": "Whole eggs + extra whites scrambled with spinach, peppers, mushrooms; avocado on the side.", "swaps": ["Egg allergy/vegan: firm tofu scramble with turmeric.", "Higher carb (training day): add fruit or sourdough toast.", "Keto as written."], "ingredients": ["2 whole eggs + 3 egg whites", "1 cup baby spinach", "1/2 bell pepper, diced", "1/2 cup sliced mushrooms", "2 tsp olive oil", "1/2 avocado, sliced", "Salt and black pepper", "Pinch of chili flakes (optional)"], "steps": ["Whisk the eggs and whites with a pinch of salt until uniform.", "Heat the olive oil in a nonstick skillet over medium; cook the mushrooms and pepper 4-5 min until the mushrooms are browned, then wilt in the spinach.", "Lower the heat, pour in the eggs, and scramble gently with a spatula 1-2 min, pulling curds from the edges, until just set and still glossy.", "Slide onto a plate, season with pepper and chili flakes, and serve with the sliced avocado alongside, seasoned with a little salt."], "icon": "🍳"},
       {"title": "Tofu Scramble Burrito Bowl", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/tofu-scramble-burrito-bowl.jpg", "diet": ["vegan", "vegetarian", "dairy-free", "gluten-free"], "allergens": ["soy"], "tags": ["hypertrophy", "endurance", "maintenance"], "base": "Crumbled tofu, black beans, rice, salsa, avocado, greens.", "swaps": ["Soy allergy: chickpea scramble.", "Keto: cauliflower rice, extra avocado.", "Weight loss: half rice, extra greens."], "ingredients": ["6 oz extra-firm tofu, patted dry and crumbled", "1/2 cup canned black beans, drained and rinsed", "3/4 cup cooked rice", "1/4 cup salsa", "1/2 avocado, sliced", "1 large handful mixed greens", "1 tsp olive oil", "1/4 tsp ground turmeric + 1/2 tsp cumin", "Salt, pepper, and a lime wedge"], "steps": ["Heat the olive oil in a skillet over medium; add the crumbled tofu, turmeric, cumin, and a good pinch of salt.", "Cook 5-6 min, stirring now and then, until the tofu is stained golden and starting to brown at the edges.", "Warm the black beans in the same pan (or microwave 45 seconds) with a pinch of cumin and salt.", "Build the bowl: rice on the bottom, then greens, tofu scramble, and beans; top with salsa and avocado and finish with a squeeze of lime."], "icon": "🌮"},
@@ -610,7 +654,7 @@
       {"title": "Greek Yogurt Recovery Parfait", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/greek-yogurt-recovery-parfait.jpg", "diet": ["balanced", "vegetarian", "gluten-free"], "allergens": ["milk"], "tags": ["hypertrophy", "strength", "maintenance", "loss"], "base": "Greek yogurt layered with granola (GF if needed), berries, honey.", "swaps": ["Dairy-free: coconut yogurt + protein powder.", "Nut-free: seed-based granola.", "Keto: skip granola/honey, add chia + nuts."], "ingredients": ["1 cup plain nonfat Greek yogurt", "1/3 cup gluten-free, nut-free granola", "1/2 cup mixed berries (blueberries, raspberries, or sliced strawberries)", "1 tbsp honey", "1/4 tsp vanilla extract", "Pinch of ground cinnamon"], "steps": ["Stir the vanilla into the Greek yogurt until smooth and creamy.", "In a jar or bowl, layer half the yogurt, half the granola, and half the berries; repeat the layers.", "Drizzle the honey over the top, dust with cinnamon, and eat right away so the granola stays crunchy."], "icon": "🥣"},
       {"title": "Tuna Rice Recovery Bowl", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/tuna-rice-recovery-bowl.jpg", "diet": ["balanced", "pescatarian", "dairy-free"], "allergens": ["fish", "soy", "sesame"], "tags": ["strength", "hypertrophy", "endurance"], "base": "Seasoned rice, canned tuna, cucumber, soy sauce, sesame, seaweed.", "swaps": ["Soy allergy: coconut aminos, skip sesame.", "Fish allergy: shredded chicken.", "Gluten-free: tamari instead of soy sauce."], "ingredients": ["1 cup cooked short-grain white rice, warm", "1 can (5 oz) tuna in water, drained", "1 tbsp gluten-free tamari (soy sauce, wheat-free)", "1 tsp toasted sesame oil", "1/2 cup thinly sliced cucumber", "1 tsp rice vinegar", "1 tsp toasted sesame seeds", "1 sheet roasted seaweed (nori), torn into strips", "1 scallion, thinly sliced"], "steps": ["Season the warm rice with the rice vinegar and a small pinch of salt, then spoon it into a bowl.", "In a small bowl, flake the tuna and mix it with the tamari and sesame oil until evenly coated.", "Pile the tuna over the rice and arrange the cucumber slices alongside.", "Top with sesame seeds, torn nori, and scallion; toss everything together as you eat."], "icon": "🐟"},
       {"title": "Edamame & Hummus Plate", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/edamame-and-hummus-plate.jpg", "diet": ["vegan", "vegetarian", "dairy-free", "gluten-free"], "allergens": ["soy", "sesame"], "tags": ["loss", "maintenance", "endurance"], "base": "Steamed edamame, hummus, carrot and cucumber sticks.", "swaps": ["Soy allergy: extra hummus + pumpkin seeds.", "Sesame allergy: white-bean dip instead of hummus.", "More protein: add a hard-boiled egg (adds eggs)."], "ingredients": ["1 cup frozen edamame in pods", "1/2 cup hummus", "1 medium carrot, cut into sticks", "1/2 cucumber, cut into spears", "1 tsp olive oil", "1/2 lemon, cut into wedges", "Flaky salt and smoked paprika, to finish"], "steps": ["Boil the edamame in well-salted water over high heat for 4-5 minutes until the beans pop easily from the pods; drain and toss with flaky salt.", "Spoon the hummus onto a plate, swirl it with the back of the spoon, drizzle with olive oil, and dust with smoked paprika.", "Arrange the carrot sticks, cucumber spears, and warm edamame around the hummus.", "Squeeze lemon over the vegetables and edamame just before eating."], "icon": "🌱"},
-      {"title": "Trail Mix + Fruit", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/trail-mix-fruit.jpg", "diet": ["balanced", "vegan", "vegetarian", "dairy-free", "gluten-free", "keto"], "allergens": ["tree nuts", "peanuts"], "tags": ["endurance", "maintenance"], "base": "Almonds, walnuts, peanuts, dark chocolate, plus an apple or orange.", "swaps": ["Nut allergy: roasted chickpeas + seeds.", "Keto: nuts only, skip fruit/chocolate.", "Portion tip: pre-bag a single handful."], "ingredients": ["2 tbsp roasted almonds", "2 tbsp walnut halves", "2 tbsp dry-roasted peanuts", "1 tbsp dark chocolate chunks (dairy-free, soy-free)", "Pinch of flaky salt", "Pinch of ground cinnamon", "1 apple or orange"], "steps": ["Toast the almonds, walnuts, and peanuts in a dry skillet over medium heat for 2-3 minutes, shaking often, until fragrant; cool completely.", "Toss the cooled nuts with the chocolate chunks, flaky salt, and cinnamon in a small container.", "Pack with the whole apple or orange and eat together for a portable snack; keep the mix away from heat so the chocolate holds its snap."], "icon": "🥜"},
+      {"title": "Trail Mix + Fruit", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/trail-mix-fruit.jpg", "diet": ["balanced", "vegan", "vegetarian", "dairy-free", "gluten-free", "keto"], "allergens": ["tree nuts", "peanuts"], "tags": ["endurance", "maintenance"], "base": "Almonds, walnuts, peanuts, dark chocolate, plus an apple or orange.", "swaps": ["Peanut or tree-nut allergy: roasted chickpeas plus pumpkin and sunflower seeds.", "Keto: nuts only, skip fruit/chocolate.", "Portion tip: pre-bag a single handful."], "ingredients": ["2 tbsp roasted almonds", "2 tbsp walnut halves", "2 tbsp dry-roasted peanuts", "1 tbsp dark chocolate chunks (dairy-free, soy-free)", "Pinch of flaky salt", "Pinch of ground cinnamon", "1 apple or orange"], "steps": ["Toast the almonds, walnuts, and peanuts in a dry skillet over medium heat for 2-3 minutes, shaking often, until fragrant; cool completely.", "Toss the cooled nuts with the chocolate chunks, flaky salt, and cinnamon in a small container.", "Pack with the whole apple or orange and eat together for a portable snack; keep the mix away from heat so the chocolate holds its snap."], "icon": "🥜"},
       {"title": "Casein Night Bowl", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/casein-night-bowl.jpg", "diet": ["balanced", "vegetarian", "gluten-free", "keto"], "allergens": ["milk"], "tags": ["hypertrophy", "strength"], "base": "Casein or Greek-yogurt pudding with almond butter before bed for overnight recovery.", "swaps": ["Dairy-free: soy-protein pudding.", "Nut allergy: sunflower-seed butter.", "Cutting: water-mixed casein, skip the butter."], "ingredients": ["1 scoop (about 30 g) vanilla or chocolate casein protein powder", "1/2 cup plain nonfat Greek yogurt", "1/4 cup cold water or milk, plus more as needed", "1 tbsp sunflower-seed butter", "1/4 tsp vanilla extract", "Pinch of salt", "Pinch of ground cinnamon"], "steps": ["Whisk the casein powder into the Greek yogurt with the vanilla and salt, adding cold water or milk a splash at a time until it turns thick and pudding-like.", "Chill the pudding in the freezer for 5-10 minutes to firm it up.", "Swirl the sunflower-seed butter over the top and finish with a dusting of cinnamon; eat 30-60 minutes before bed."], "icon": "🥛"},
       {"title": "Spinach Feta Omelet Plate", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/spinach-feta-omelet-plate.jpg", "diet": ["keto", "vegetarian", "gluten-free"], "allergens": ["eggs", "milk"], "tags": ["loss", "strength", "maintenance"], "base": "Three-egg omelet with spinach, feta, cherry tomatoes, olive oil, and avocado.", "swaps": ["Egg allergy: firm tofu scramble with black salt.", "Dairy-free: skip feta, add nutritional yeast.", "Balanced: add a slice of whole-grain toast."], "ingredients": ["3 large eggs", "1 tbsp olive oil, divided", "1 cup baby spinach", "1 oz feta cheese, crumbled", "1/2 cup cherry tomatoes, halved", "1/2 avocado, sliced", "Salt and black pepper", "Squeeze of lemon"], "steps": ["Whisk the eggs with a pinch of salt and pepper until fully blended.", "Heat 1/2 tbsp olive oil in a nonstick skillet over medium heat, wilt the spinach for about 1 minute, and scrape it onto a plate.", "Add the remaining oil, pour in the eggs, and cook 1-2 minutes, dragging the edges toward the center until mostly set but still glossy on top.", "Scatter the spinach and feta over one half, fold the omelet closed, and cook 30 seconds more.", "Slide onto a plate with the cherry tomatoes and avocado; season the vegetables with salt, pepper, and a squeeze of lemon."], "icon": "🍳"},
       {"title": "Smoked Salmon Egg Bites", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/smoked-salmon-egg-bites.jpg", "diet": ["keto", "pescatarian", "gluten-free"], "allergens": ["eggs", "milk", "fish"], "tags": ["loss", "strength", "maintenance"], "base": "Baked egg bites with smoked salmon, cottage cheese, chives, and bell pepper.", "swaps": ["Egg allergy: chickpea-flour mini frittatas instead.", "Dairy-free: blend eggs with unsweetened coconut cream.", "Fish allergy: swap salmon for diced turkey or ham."], "ingredients": ["3 large eggs", "1/3 cup cottage cheese", "2 oz smoked salmon, chopped", "2 tbsp finely diced red bell pepper", "1 tbsp chopped fresh chives", "1/4 tsp black pepper", "Pinch of salt", "1 tsp olive oil, for greasing"], "steps": ["Heat the oven to 325°F (160°C) and grease 3 cups of a muffin tin with the olive oil.", "Blend the eggs and cottage cheese until smooth, then stir in the salmon, bell pepper, chives, black pepper, and just a pinch of salt (the salmon is salty).", "Divide the mixture among the muffin cups, filling each about three-quarters full.", "Bake 18-22 minutes until the centers are just set and spring back when pressed lightly.", "Cool 2-3 minutes in the tin, then run a knife around the edges and release; eat warm or chilled."], "icon": "🐟"},
@@ -786,7 +830,7 @@
       {"title": "Chocolate Dessert Hummus", "img": "https://www.fitness-elevated.com/app/nutrition-thumbs/chocolate-dessert-hummus.jpg", "diet": ["balanced", "vegan", "vegetarian", "gluten-free", "dairy-free"], "allergens": ["sesame"], "tags": ["loss", "endurance", "maintenance"], "base": "Chickpeas blended with cocoa, maple, tahini, and vanilla; serve with strawberries.", "swaps": ["Sesame allergy: sunflower-seed butter.", "Lower sugar: halve the maple.", "Extra protein: blend in chocolate plant protein."], "ingredients": ["1 cup cooked chickpeas, rinsed", "2 1/2 tbsp unsweetened cocoa powder", "3 tbsp maple syrup", "2 tbsp tahini", "1 tsp vanilla extract", "2-3 tbsp water", "Pinch of salt", "1 cup strawberries, for dipping"], "steps": ["Makes about 1 1/4 cups. Blend the chickpeas, cocoa, maple syrup, tahini, vanilla, and salt, streaming in water until the hummus is completely smooth and swoopable.", "Blend a full 2 minutes — the long blend is what makes it taste like frosting instead of beans.", "Taste and adjust with a touch more maple or salt.", "Chill 30 minutes to deepen the chocolate flavor, then serve with the strawberries for dipping. Keeps 5 days refrigerated."], "icon": "🍫"}
     ]; // DESSERTS_END
 
-    const ids = ["weight", "height", "age", "mealsPerDay", "sex", "goal", "diet", "training", "allergies", "workoutMinutes", "heat", "waterLogged", "preWeight", "postWeight"];
+    const ids = ["weight", "height", "age", "mealsPerDay", "sex", "goal", "diet", "training", "workoutMinutes", "heat", "waterLogged", "preWeight", "postWeight"];
 
     function kg() {
       const lb = Number(document.getElementById("weight").value || 0);
@@ -794,13 +838,49 @@
     }
 
     function selectedAllergies() {
-      return document.getElementById("allergies").value.toLowerCase()
-        .split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+      return [...document.querySelectorAll(".allergy-cb:checked")].map(cb => cb.value);
+    }
+
+    function matchedAllergens(meal) {
+      const avoids = selectedAllergies();
+      return meal.allergens.filter(a => avoids.includes(a));
     }
 
     function allergyHit(meal) {
-      const avoids = selectedAllergies();
-      return meal.allergens.some(a => avoids.some(item => item.includes(a) || a.includes(item)));
+      return matchedAllergens(meal).length > 0;
+    }
+
+    // Does this substitute line address one of the matched allergens?
+    function swapAddresses(line, matched) {
+      const t = line.toLowerCase();
+      return matched.some(a => {
+        if (a === "milk") return t.includes("dairy") || t.includes("milk") || t.includes("lactose");
+        if (a === "eggs") return t.includes("egg");
+        if (a === "fish") return t.replace(/shellfish/g, "").includes("fish");
+        if (a === "shellfish") return t.includes("shellfish");
+        if (a === "tree nuts") return t.replace(/peanut/g, "").includes("nut") || t.includes("coconut");
+        if (a === "peanuts") return t.includes("peanut");
+        if (a === "wheat") return t.includes("wheat") || t.includes("gluten");
+        if (a === "soy") return t.includes("soy");
+        if (a === "sesame") return t.includes("sesame") || t.includes("tahini");
+        return false;
+      });
+    }
+
+    // Recipe body: on conflict, lead with a red alert + substitutes (matching ones highlighted).
+    function recipeBody(item, matched) {
+      const conflict = matched.length > 0;
+      const swapList = `<ul>${item.swaps.map(s => {
+        const fix = conflict && swapAddresses(s, matched);
+        return `<li${fix ? ' class="swap-fix"' : ""}>${fix ? "✓ " : ""}${s}</li>`;
+      }).join("")}</ul>`;
+      const subs = `<strong>Substitutes</strong>${swapList}`;
+      const core = `
+        ${item.ingredients ? `<strong>Ingredients</strong><ul class="ing">${item.ingredients.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>${item.base}</p>`}
+        ${item.steps ? `<strong>Method</strong><ol class="steps">${item.steps.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}`;
+      if (!conflict) return core + subs;
+      const alert = `<div class="swap-alert">⚠️ Contains <b>${matched.join(", ")}</b> from your allergy list. Use the highlighted substitutes — swapped in, this recipe keeps its protein and nutrition targets.</div>`;
+      return alert + subs + core;
     }
 
     function macroTargets() {
@@ -902,13 +982,19 @@
       const goal = document.getElementById("goal").value;
       const grid = document.getElementById("mealGrid");
       grid.innerHTML = "";
+      const hideConflicts = document.getElementById("hideAllergens").checked;
+      const anyAllergy = selectedAllergies().length > 0;
       meals.forEach(meal => {
         const dietOk = diet === "balanced" || meal.diet.includes(diet) || meal.swaps.join(" ").toLowerCase().includes(diet);
-        const conflict = allergyHit(meal);
+        const matched = matchedAllergens(meal);
+        const conflict = matched.length > 0;
         const goalOk = meal.tags.includes(goal);
+        const show = dietOk && goalOk && !(hideConflicts && conflict);
         const card = document.createElement("article");
-        card.className = `meal span-6${dietOk && goalOk ? "" : " hidden"}`;
-        const status = conflict ? '<span class="status">Needs allergy swap</span>' : '<span class="status">Fits current allergy list</span>';
+        card.className = `meal span-6${show ? "" : " hidden"}`;
+        const status = conflict
+          ? `<span class="status conflict">⚠️ Contains ${matched.join(", ")} — swap needed</span>`
+          : (anyAllergy ? '<span class="status safe">✓ Safe for your allergy list</span>' : "");
         card.innerHTML = `
           <details>
             <summary>
@@ -918,12 +1004,7 @@
                 ${status}
               </span>
             </summary>
-            <div class="recipe-body">
-              ${meal.ingredients ? `<strong>Ingredients</strong><ul class="ing">${meal.ingredients.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>${meal.base}</p>`}
-              ${meal.steps ? `<strong>Method</strong><ol class="steps">${meal.steps.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}
-              <strong>Substitutes</strong>
-              <ul>${meal.swaps.map(s => `<li>${s}</li>`).join("")}</ul>
-            </div>
+            <div class="recipe-body">${recipeBody(meal, matched)}</div>
           </details>
         `;
         grid.appendChild(card);
@@ -934,13 +1015,19 @@
       const diet = document.getElementById("diet").value;
       const grid = document.getElementById("dessertGrid");
       grid.innerHTML = "";
+      const hideConflicts = document.getElementById("hideAllergens").checked;
+      const anyAllergy = selectedAllergies().length > 0;
       desserts.forEach(item => {
         // Desserts filter on diet style + allergies only — any goal can fit a smart dessert.
         const dietOk = diet === "balanced" || item.diet.includes(diet) || item.swaps.join(" ").toLowerCase().includes(diet);
-        const conflict = allergyHit(item);
+        const matched = matchedAllergens(item);
+        const conflict = matched.length > 0;
+        const show = dietOk && !(hideConflicts && conflict);
         const card = document.createElement("article");
-        card.className = `meal span-6${dietOk ? "" : " hidden"}`;
-        const status = conflict ? '<span class="status">Needs allergy swap</span>' : '<span class="status">Fits current allergy list</span>';
+        card.className = `meal span-6${show ? "" : " hidden"}`;
+        const status = conflict
+          ? `<span class="status conflict">⚠️ Contains ${matched.join(", ")} — swap needed</span>`
+          : (anyAllergy ? '<span class="status safe">✓ Safe for your allergy list</span>' : "");
         card.innerHTML = `
           <details>
             <summary>
@@ -950,12 +1037,7 @@
                 ${status}
               </span>
             </summary>
-            <div class="recipe-body">
-              ${item.ingredients ? `<strong>Ingredients</strong><ul class="ing">${item.ingredients.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p>${item.base}</p>`}
-              ${item.steps ? `<strong>Method</strong><ol class="steps">${item.steps.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}
-              <strong>Substitutes</strong>
-              <ul>${item.swaps.map(s => `<li>${s}</li>`).join("")}</ul>
-            </div>
+            <div class="recipe-body">${recipeBody(item, matched)}</div>
           </details>
         `;
         grid.appendChild(card);
@@ -1015,11 +1097,26 @@
         const el = document.getElementById(id);
         if (el && saved[id] != null && saved[id] !== "") el.value = saved[id];
       }
+      // Restore checked allergens; migrate anything typed into the old free-text box.
+      let list = Array.isArray(saved.allergyList) ? saved.allergyList : null;
+      if (!list && typeof saved.allergies === "string" && saved.allergies.trim()) {
+        const old = saved.allergies.toLowerCase();
+        list = [...document.querySelectorAll(".allergy-cb")].map(cb => cb.value)
+          .filter(v => old.includes(v) || (v === "tree nuts" && old.replace(/peanut/g, "").includes("nut")) ||
+                       (v === "soy" && old.includes("soy")) || (v === "wheat" && old.includes("gluten")));
+      }
+      (list || []).forEach(v => {
+        const cb = document.querySelector(`.allergy-cb[value="${v}"]`);
+        if (cb) cb.checked = true;
+      });
+      if (saved.hideAllergens) document.getElementById("hideAllergens").checked = true;
     } catch {}
     function persistIntake() {
       try {
         const out = {};
         for (const id of PERSIST) { const el = document.getElementById(id); if (el) out[id] = el.value; }
+        out.allergyList = selectedAllergies();
+        out.hideAllergens = document.getElementById("hideAllergens").checked;
         localStorage.setItem("fe-nutrition-intake", JSON.stringify(out));
       } catch {}
     }
@@ -1028,6 +1125,9 @@
     ids.forEach(id => document.getElementById(id).addEventListener("change", persistIntake));
     ids.forEach(id => document.getElementById(id).addEventListener("input", update));
     ids.forEach(id => document.getElementById(id).addEventListener("change", update));
+    [...document.querySelectorAll(".allergy-cb"), document.getElementById("hideAllergens")].forEach(cb => {
+      cb.addEventListener("change", () => { persistIntake(); update(); });
+    });
     update();
   </script>
 </body>
